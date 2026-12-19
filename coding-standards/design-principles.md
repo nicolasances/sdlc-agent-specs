@@ -68,7 +68,7 @@ A module exposes **what** it does, never **how** it does it. Callers must not ne
 - [ ] Storage layout (paths, keys, collections, bucket names) is known **only** by the store that owns it.
 - [ ] Wire formats (JSON envelopes, headers, message attributes) are parsed **only** by the adapter that receives them. The rest of the code receives domain objects.
 - [ ] Never reach into another object's internals (`obj._client`, `obj.secrets["x"]`, `obj.config.db.url`). Ask the object for what you need through a method.
-- [ ] Never configure a collaborator by **setting its fields from outside** after construction. Pass what it needs to the constructor or to the method that uses it.
+- [ ] Never configure a collaborator by **setting its fields from outside** after construction. Whatever it legitimately receives goes through the constructor or the method that uses it (see the injection rule below).
 - [ ] A component's **internal resources** (streams, clients, subprocesses, threads) are created, started and closed **by the component itself**. A caller never creates, passes in or closes something only the callee uses: that is the callee's inner workings.
 - [ ] Inject through the constructor **only what the caller legitimately owns or shares** (e.g. a queue the caller also uses). Never inject a resource just because the callee needs it.
 - [ ] **Test seams**: a component may take an **optional parameter with a production default** for a collaborator it otherwise creates itself (e.g. `EventStream(task_id, ape=None)`, building its own client when `None`), so tests can pass a fake. Production callers never pass it.
