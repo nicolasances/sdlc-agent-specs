@@ -51,6 +51,8 @@ class OrderHandler:
             self.inbox.settle_exception(message, e)
 ```
 
+Note: the entry point owns what belongs to the *message* (ack/nack, status reporting). What belongs to the *work* (its events, its subprocess) is owned by the collaborator doing the work, not by the entry point (see §2 and §7).
+
 **RED flags:**
 - An entry module with many top-level functions, or a "main" function longer than a screen.
 - A class or module named `Manager`, `Helper`, `Utils`, `Service` that does many unrelated things.
@@ -199,6 +201,7 @@ def settle(self, message, outcome: Outcome):
 - [ ] At each **layer boundary**, translate foreign errors into the layer's own domain errors (e.g. a storage `ValueError` becomes `MalformedOrderError`). Keep the original as the cause and keep a useful message.
 - [ ] **Do not handle errors where you cannot decide what to do.** Let them propagate. The top-level orchestrator is the single place that decides the consequences (report, retry, exit code).
 - [ ] Never swallow an exception silently. If you catch it, you either translate and re-raise, or you fully handle it (and log it).
+- [ ] **Cleanup and re-raise is allowed.** Catching to clean up your own resources and re-raising unchanged (`raise`, not `raise e`) is not handling the error. When the cleanup needs the outcome (e.g. ending a stream with the exit code), derive it with the shared mapping (`exit_code_from_exception`), never by re-implementing the decision. The top level still decides ack/nack, status and the exit code.
 - [ ] Know which errors your language does **not** catch with a generic handler (e.g. Python `SystemExit`/`KeyboardInterrupt` are not `Exception`) and handle them deliberately.
 
 BAD: every failure point reports and returns on its own.
